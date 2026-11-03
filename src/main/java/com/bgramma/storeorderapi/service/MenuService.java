@@ -31,7 +31,7 @@ public class MenuService {
 
         if ( requestDto.getOptions() != null ) {
             for ( MenuOptionInputDto optionDto : requestDto.getOptions() ) {
-                MenuOption option = new MenuOption(optionDto.getName(), optionDto.getPrice(), menu);
+                MenuOption option = new MenuOption(optionDto.getName(), optionDto.getPrice());
                 optionRepository.save(option);
             }
         }
@@ -49,6 +49,22 @@ public class MenuService {
         for ( Menu menu : menuList ) dtoList.add(convertToDto(menu));
 
         return dtoList;
+    }
+
+    /**
+     * 카테고리 별 메뉴 조회
+     */
+    public List<MenuDto> getMenusByCategory(Long categoryId) {
+        List<Menu> menus = menuRepository.findByCategoryIdWithOption(categoryId);
+
+        List<MenuDto> menuDtos = new ArrayList<>();
+
+        for ( Menu menu : menus ) {
+            MenuDto menuDto = convertToDto(menu);
+            menuDtos.add(menuDto);
+        }
+
+        return menuDtos;
     }
 
     /**
@@ -79,7 +95,28 @@ public class MenuService {
         menuRepository.delete(menu);
     }
 
-private Menu findMenuEntity(Long id) {
+    /**
+     * 메뉴에 옵션 연결
+     */
+    @Transactional
+    public void linkOptionsToMenu(Long menuId, List<Long> optionIds) {
+
+        Menu menu = findMenuEntity(menuId);
+
+        List<MenuOption> optionList = optionRepository.findByMenu(menu);
+
+        for ( MenuOption option : optionList ) {
+            option.updateMenu(null);
+        }
+
+        List<MenuOption> newOptions = optionRepository.findAllById(optionIds);
+
+        for ( MenuOption option : newOptions ) {
+            option.updateMenu(menu);
+        }
+    }
+
+    private Menu findMenuEntity(Long id) {
         return menuRepository.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("존재하지 않는 메뉴 입니다. Menu id : " + id));
     }

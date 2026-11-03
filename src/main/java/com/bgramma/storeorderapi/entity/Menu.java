@@ -26,6 +26,10 @@ public class Menu {
     @OneToMany(mappedBy = "menu")
     private List<MenuOption> options = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     public Menu(String name, int price) {
         this.name   = name;
         this.price  = price;
@@ -34,5 +38,9 @@ public class Menu {
     public void update(String name, int price) {
         this.name   = name;
         this.price  = price;
+    }
+
+    public void updateCategory(Category category) {
+        this.category = category;
     }
 }

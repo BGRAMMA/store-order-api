@@ -21,9 +21,12 @@ public class MenuOption {
     @JoinColumn(name = "menu_id")
     private Menu menu;
 
-    public MenuOption(String name, int price, Menu menu) {
+    public MenuOption(String name, int price) {
         this.name = name;
         this.price = price;
+    }
+
+    public void updateMenu(Menu menu) {
         this.menu = menu;
     }
 }

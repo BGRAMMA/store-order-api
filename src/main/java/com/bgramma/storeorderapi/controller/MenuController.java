@@ -17,17 +17,22 @@ public class MenuController {
 
     /**
      * 전체 메뉴 조회
-     * @return List<Menu>
      */
     @GetMapping("/api/menus")
-    public List<MenuDto> getMenus() {
+    public List<MenuDto> getAllMenus() {
         return menuService.getAllMenus();
     }
 
     /**
+     * 카테고리 별 메뉴 조회
+     */
+    @GetMapping("/api/categories/{categoryId}/menus")
+    public List<MenuDto> getMenusByCategoryId(@PathVariable Long categoryId) {
+        return menuService.getMenusByCategory(categoryId);
+    }
+
+    /**
      * 메뉴 단건 조회
-     * @param id
-     * @return
      */
     @GetMapping("/api/menus/{id}")
     public MenuDto getMenu(@PathVariable Long id) {
@@ -36,8 +41,6 @@ public class MenuController {
 
     /**
      * 메뉴 생성
-     * @param inputDto
-     * @return Menu
      */
     @PostMapping("/api/menus")
     public MenuDto inputMenu(@RequestBody MenuInputDto inputDto) {
@@ -46,18 +49,26 @@ public class MenuController {
 
     /**
      * 메뉴 수정
-     * @param id
-     * @param inputDto
-     * @return
      */
     @PutMapping("/api/menus/{id}")
     public Menu updateMenu(@PathVariable Long id, @RequestBody MenuInputDto inputDto) {
         return menuService.updateMenu(id, inputDto);
     }
 
+    /**
+     * 메뉴 삭제
+     */
     @DeleteMapping("/api/menus/{id}")
     public String deleteMenu(@PathVariable Long id) {
         menuService.deleteMenu(id);
         return id + "번 메뉴가 성공적으로 삭제되었습니다.";
+    }
+
+    /**
+     * 메뉴에 옵션 연결
+     */
+    @PutMapping("/api/menus/{categoryId}/options")
+    public void linkOptionsToMenu(@PathVariable Long menuId, @RequestBody List<Long> optionIds) {
+        menuService.linkOptionsToMenu(menuId, optionIds);
     }
 }

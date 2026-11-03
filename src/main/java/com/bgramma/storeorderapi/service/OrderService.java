@@ -28,6 +28,9 @@ public class OrderService {
     private final OrderOptionRepository orderOptionRepository;
     private final MenuOptionRepository menuOptionRepository;
 
+    /**
+     * 주문 생성
+     */
     @Transactional
     public List<OrderDto> inputOrder(List<OrderInputDto> requestOrder) {
         List<OrderDto> dtoList = new ArrayList<>();
@@ -69,8 +72,11 @@ public class OrderService {
     }
 
 
+    /**
+     * 주문 전체 조회
+     */
     public List<OrderDto> getAllOrders() {
-        List<Order> orderList = orderRepository.findAll();
+        List<Order> orderList = orderRepository.findAllWithOptions();
 
         return orderList.stream().map( order -> {
             List<OrderOptionDto> optionDtoList = order.getOptions().stream()
