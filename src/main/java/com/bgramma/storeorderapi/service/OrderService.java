@@ -12,7 +12,7 @@ import com.bgramma.storeorderapi.repository.MenuOptionRepository;
 import com.bgramma.storeorderapi.repository.MenuRepository;
 import com.bgramma.storeorderapi.repository.OrderOptionRepository;
 import com.bgramma.storeorderapi.repository.OrderRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -33,42 +33,56 @@ public class OrderService {
      */
     @Transactional
     public List<OrderDto> inputOrder(List<OrderInputDto> requestOrder) {
+
         List<OrderDto> dtoList = new ArrayList<>();
 
-        for ( OrderInputDto dto : requestOrder ) {
-            Menu menu = menuRepository.findById(dto.getMenuId()).orElseThrow(()
-                    -> new IllegalArgumentException("존재하지 않는 메뉴 입니다. : " + dto.getMenuId()));
+        for ( OrderInputDto inputDto : requestOrder ) {
 
-            Order order = new Order(dto.getTableNumber(), dto.getQuantity(), menu.getName(), menu.getPrice());
+            int optionPriceSum = 0;
+            int totalPrice = 0;
+
+            List<MenuOption> menuOptions = new ArrayList<>();
+
+            Menu menu = menuRepository.findById(inputDto.getMenuId()).orElseThrow(()
+                    -> new IllegalArgumentException("존재하지 않는 메뉴 입니다. MENU ID : " + inputDto.getMenuId()));
+
+            if ( inputDto.getOptions() != null ) {
+                for ( OrderOptionInputDto optionInputDto : inputDto.getOptions() ) {
+                    MenuOption menuOption = menuOptionRepository.findById(optionInputDto.getOptionId()).orElseThrow(()
+                            -> new IllegalArgumentException("존재하지 않는 옵션 입니다. OPTION ID : " + optionInputDto.getOptionId()));
+
+                    optionPriceSum += menuOption.getPrice();
+
+                    menuOptions.add(menuOption);
+                }
+            }
+
+            totalPrice = (menu.getPrice() + optionPriceSum) * inputDto.getQuantity();
+
+            Order order = new Order(inputDto.getTableNumber(), inputDto.getQuantity(), menu.getName(), menu.getPrice(), totalPrice);
             Order savedOrder = orderRepository.save(order);
 
-            List<OrderOptionDto> orderOptionDtoList = new ArrayList<>();
+            List<OrderOptionDto> optionDtos = new ArrayList<>();
 
-            if ( dto.getOptions() != null ) {
-                for ( OrderOptionInputDto optionDto : dto.getOptions() ) {
-
-                    MenuOption menuOption = menuOptionRepository.findById(optionDto.getOptionId()).orElseThrow(()
-                            -> new IllegalArgumentException("존재하지 않는 옵션 입니다. : " + optionDto.getOptionId()));
-
+            if ( inputDto.getOptions() != null ) {
+                for ( MenuOption menuOption : menuOptions ) {
                     OrderOption orderOption = new OrderOption(menuOption.getName(), menuOption.getPrice(), savedOrder);
                     orderOptionRepository.save(orderOption);
 
-                    OrderOptionDto orderOptionDto =
-                            new OrderOptionDto(orderOption.getId(), orderOption.getName(), orderOption.getPrice());
+                    OrderOptionDto optionDto = new
+                            OrderOptionDto(orderOption.getId(), orderOption.getName(), orderOption.getPrice());
 
-                    orderOptionDtoList.add(orderOptionDto);
+                    optionDtos.add(optionDto);
                 }
-
             }
 
             OrderDto orderDto
-                    = new OrderDto(order.getId(), order.getTableNumber(), order.getQuantity(), order.getName(), order.getPrice(), orderOptionDtoList);
+                    = new OrderDto(savedOrder.getId(), savedOrder.getTableNumber(), savedOrder.getQuantity(), savedOrder.getName(), savedOrder.getPrice(), savedOrder.getTotalPrice(), optionDtos);
 
             dtoList.add(orderDto);
         }
 
         return dtoList;
-
     }
 
 
@@ -92,11 +106,20 @@ public class OrderService {
                     order.getQuantity(),
                     order.getName(),
                     order.getPrice(),
+                    order.getTotalPrice(),
                     optionDtoList);
         }).toList();
     }
 
-    public List<Order> getOrderByTableNumber(int tableNumber) {
-        return orderRepository.findByTableNumber(tableNumber);
+    public List<OrderDto> getOrderByTableNumber(int tableNumber) {
+        return orderRepository.findByTableNumber(tableNumber).stream().map(this::convertDto).toList();
+    }
+
+    private OrderDto convertDto(Order order) {
+        List<OrderOptionDto> optionDtos = order.getOptions().stream()
+                .map(options -> new OrderOptionDto(options.getId(), options.getName(), options.getPrice()))
+                .toList();
+
+        return new OrderDto(order.getId(), order.getTableNumber(), order.getQuantity(), order.getName(), order.getPrice(), order.getTotalPrice(), optionDtos);
     }
 }

@@ -37,4 +37,13 @@ public class CategoryController {
     public void linkMenusToCategory(@PathVariable Long categoryId, @RequestBody List<Long> menuIds) {
         categoryService.linkMenusToCategory(categoryId, menuIds);
     }
+
+    /**
+     * 카테고리 삭제
+     */
+    @DeleteMapping("/api/categories/{id}")
+    public String deleteCategory(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
+        return id + "번 카테고리가 성공적으로 삭제되었습니다.";
+    }
 }

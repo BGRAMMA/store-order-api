@@ -29,4 +29,9 @@ public class MenuOption {
     public void updateMenu(Menu menu) {
         this.menu = menu;
     }
+
+    public void updateOption(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
 }

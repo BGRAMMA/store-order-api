@@ -8,7 +8,7 @@ import com.bgramma.storeorderapi.entity.Menu;
 import com.bgramma.storeorderapi.entity.MenuOption;
 import com.bgramma.storeorderapi.repository.MenuOptionRepository;
 import com.bgramma.storeorderapi.repository.MenuRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -28,13 +28,6 @@ public class MenuService {
     public MenuDto inputMenu(MenuInputDto requestDto) {
         Menu menu = new Menu(requestDto.getName(), requestDto.getPrice());
         menuRepository.save(menu);
-
-        if ( requestDto.getOptions() != null ) {
-            for ( MenuOptionInputDto optionDto : requestDto.getOptions() ) {
-                MenuOption option = new MenuOption(optionDto.getName(), optionDto.getPrice());
-                optionRepository.save(option);
-            }
-        }
 
         return convertToDto(menu);
     }
@@ -81,10 +74,10 @@ public class MenuService {
      * 메뉴 업데이트
      */
     @Transactional
-    public Menu updateMenu(Long id, MenuInputDto inputDto) {
+    public MenuDto updateMenu(Long id, MenuInputDto inputDto) {
         Menu menu = findMenuEntity(id);
         menu.update(inputDto.getName(), inputDto.getPrice());
-        return menu;
+        return convertToDto(menu);
     }
 
     /**
@@ -93,6 +86,37 @@ public class MenuService {
     public void deleteMenu(Long id) {
         Menu menu = findMenuEntity(id);
         menuRepository.delete(menu);
+    }
+
+
+    /**
+     * 옵션 생성
+     */
+    public MenuOptionDto inputOption(MenuOptionInputDto inputDto){
+        MenuOption option = new MenuOption(inputDto.getName(), inputDto.getPrice());
+        optionRepository.save(option);
+
+        return new MenuOptionDto(option.getId(), option.getName(), option.getPrice());
+    }
+
+    /**
+     * 옵션 삭제
+     */
+    public void deleteOption(Long id) {
+        MenuOption option = findOptionEntity(id);
+
+        optionRepository.delete(option);
+    }
+
+    /**
+     * 옵션 업데이트
+     */
+    @Transactional
+    public MenuOptionDto updateOption(Long id, MenuOptionDto inputDto) {
+        MenuOption option = findOptionEntity(id);
+        option.updateOption(inputDto.getName(), inputDto.getPrice());
+
+        return null;
     }
 
     /**
@@ -116,11 +140,25 @@ public class MenuService {
         }
     }
 
+    /**
+     * Menu Entity 가져오기
+     */
     private Menu findMenuEntity(Long id) {
         return menuRepository.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("존재하지 않는 메뉴 입니다. Menu id : " + id));
     }
 
+    /**
+     * Menu Option Entity 가져오기
+     */
+    private MenuOption findOptionEntity(Long id) {
+        return optionRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("존재하지 않는 옵션 입니다. Option id : " + id));
+    }
+
+    /**
+     *  Menu -> MenuDTO 변환
+     */
     private MenuDto convertToDto(Menu menu) {
         List<MenuOptionDto> optionDtos = new ArrayList<>();
 

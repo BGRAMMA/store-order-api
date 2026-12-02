@@ -2,7 +2,8 @@ package com.bgramma.storeorderapi.controller;
 
 import com.bgramma.storeorderapi.dto.MenuDto;
 import com.bgramma.storeorderapi.dto.MenuInputDto;
-import com.bgramma.storeorderapi.entity.Menu;
+import com.bgramma.storeorderapi.dto.MenuOptionDto;
+import com.bgramma.storeorderapi.dto.MenuOptionInputDto;
 import com.bgramma.storeorderapi.service.MenuService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -34,9 +35,9 @@ public class MenuController {
     /**
      * 메뉴 단건 조회
      */
-    @GetMapping("/api/menus/{id}")
-    public MenuDto getMenu(@PathVariable Long id) {
-        return menuService.getMenu(id);
+    @GetMapping("/api/menus/{menuId}")
+    public MenuDto getMenu(@PathVariable Long menuId) {
+        return menuService.getMenu(menuId);
     }
 
     /**
@@ -50,24 +51,41 @@ public class MenuController {
     /**
      * 메뉴 수정
      */
-    @PutMapping("/api/menus/{id}")
-    public Menu updateMenu(@PathVariable Long id, @RequestBody MenuInputDto inputDto) {
-        return menuService.updateMenu(id, inputDto);
+    @PutMapping("/api/menus/{menuId}")
+    public MenuDto updateMenu(@PathVariable Long menuId, @RequestBody MenuInputDto inputDto) {
+        return menuService.updateMenu(menuId, inputDto);
     }
 
     /**
      * 메뉴 삭제
      */
-    @DeleteMapping("/api/menus/{id}")
-    public String deleteMenu(@PathVariable Long id) {
-        menuService.deleteMenu(id);
-        return id + "번 메뉴가 성공적으로 삭제되었습니다.";
+    @DeleteMapping("/api/menus/{menuId}")
+    public String deleteMenu(@PathVariable Long menuId) {
+        menuService.deleteMenu(menuId);
+        return menuId + "번 메뉴가 성공적으로 삭제되었습니다.";
+    }
+
+    /**
+     * 옵션 생성
+     */
+    @PostMapping("/api/options")
+    public MenuOptionDto inputOption(@RequestBody MenuOptionInputDto inputDto) {
+        return menuService.inputOption(inputDto);
+    }
+
+    /**
+     * 옵션 삭제
+     */
+    @DeleteMapping("/api/options/{optionId}")
+    public String deleteOption(@PathVariable Long optionId) {
+        menuService.deleteOption(optionId);
+        return optionId + "번 옵션이 성공적으로 삭제되었습니다.";
     }
 
     /**
      * 메뉴에 옵션 연결
      */
-    @PutMapping("/api/menus/{categoryId}/options")
+    @PutMapping("/api/menus/{menuId}/options")
     public void linkOptionsToMenu(@PathVariable Long menuId, @RequestBody List<Long> optionIds) {
         menuService.linkOptionsToMenu(menuId, optionIds);
     }

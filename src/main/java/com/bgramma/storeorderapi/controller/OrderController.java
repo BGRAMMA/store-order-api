@@ -35,7 +35,7 @@ public class OrderController {
      * 테이블 별 주문 조회
      */
     @GetMapping("/api/orders/{tableNumber}")
-    public List<Order> getOrderByTable(@PathVariable int tableNumber) {
+    public List<OrderDto> getOrderByTable(@PathVariable int tableNumber) {
         return orderService.getOrderByTableNumber(tableNumber);
     }
 

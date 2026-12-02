@@ -6,7 +6,7 @@ import com.bgramma.storeorderapi.entity.Category;
 import com.bgramma.storeorderapi.entity.Menu;
 import com.bgramma.storeorderapi.repository.CategoryRepository;
 import com.bgramma.storeorderapi.repository.MenuRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -52,9 +52,7 @@ public class CategoryService {
     @Transactional
     public void linkMenusToCategory(Long categoryId, List<Long> menuIds) {
 
-        Category category = categoryRepository.findById(categoryId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 카테고리 입니다. Category ID : " + categoryId)
-        );
+        Category category = findCategoryEntity(categoryId);
 
         List<Menu> menuList = menuRepository.findByCategory(category);
 
@@ -67,5 +65,23 @@ public class CategoryService {
         for ( Menu menu : newMenus ) {
             menu.updateCategory(category);
         }
+    }
+
+    /**
+     * 카테고리 삭제
+     */
+    public void deleteCategory(Long id) {
+        Category category = findCategoryEntity(id);
+
+        categoryRepository.delete(category);
+    }
+
+    /**
+     * Category Enttiy 가져오기
+     */
+    private Category findCategoryEntity(Long id) {
+        return categoryRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("존재하지 않는 카테고리 입니다. Category ID : " + id)
+        );
     }
 }

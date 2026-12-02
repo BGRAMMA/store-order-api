@@ -23,14 +23,16 @@ public class Order {
 
     private String name;
     private int price;
+    private int totalPrice;
 
     @OneToMany(mappedBy = "order")
     private List<OrderOption> options = new ArrayList<>();
 
-    public Order(int tableNumber, int quantity, String name, int price) {
+    public Order(int tableNumber, int quantity, String name, int price, int totalPrice) {
         this.tableNumber    = tableNumber;
         this.quantity       = quantity;
         this.name           = name;
         this.price          = price;
+        this.totalPrice     = totalPrice;
     }
 }

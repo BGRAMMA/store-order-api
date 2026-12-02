@@ -13,5 +13,6 @@ public class OrderDto {
     private int quantity;
     private String name;
     private int price;
+    private int totalPrice;
     private List<OrderOptionDto> options;
 }
